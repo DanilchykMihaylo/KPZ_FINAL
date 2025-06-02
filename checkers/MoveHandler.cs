@@ -179,9 +179,9 @@ namespace checkers
         {
             var forced = new List<MoveInfo>();
 
-            for (int r = 0; r < Board.Size; r++)
+            for (int r = 0; r < game.Board.Size; r++)
             {
-                for (int c = 0; c < Board.Size; c++)
+                for (int c = 0; c < game.Board.Size; c++)
                 {
                     var sq = board.GetSquare(r, c);
                     if (sq.Piece != null && sq.Piece.Color == game.CurrentTurn)
@@ -400,7 +400,7 @@ namespace checkers
 
             if (square.Piece.Color == PieceColor.White && square.Row == 0)
                 square.Piece.IsKing = true;
-            else if (square.Piece.Color == PieceColor.Black && square.Row == Board.Size - 1)
+            else if (square.Piece.Color == PieceColor.Black && square.Row == game.Board.Size - 1)
                 square.Piece.IsKing = true;
 
             square.UpdateVisual();

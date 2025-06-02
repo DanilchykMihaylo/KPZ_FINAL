@@ -7,6 +7,7 @@ namespace checkers
         private readonly Grid boardGrid;
         private readonly Board board;
         private readonly MoveHandler moveHandler;
+        public string CurrentPlayer { get; set; }
         public Board Board => board;
 
 
@@ -18,6 +19,7 @@ namespace checkers
         {
             boardGrid = grid;
             board = new Board();
+            CurrentPlayer = "White";
             moveHandler = new MoveHandler(board, this);
         }
         public void RecordMove(MoveRecord move)
@@ -85,7 +87,26 @@ namespace checkers
                 }
             }
         }
+        public void LoadBoard(Board newBoard)
+        {
+            // Копіюємо стани квадратів і фігур із newBoard в існуючу дошку
+            for (int r = 0; r < Board.Size; r++)
+                for (int c = 0; c < Board.Size; c++)
+                {
+                    var sqThis = Board.GetSquare(r, c);
+                    var sqNew = newBoard.GetSquare(r, c);
 
+                    if (sqNew.Piece != null)
+                        sqThis.PlacePiece(sqNew.Piece);
+                    else
+                        sqThis.RemovePiece();
+
+                    if (sqNew.IsHighlighted)
+                        sqThis.Highlight();
+                    else
+                        sqThis.Unhighlight();
+                }
+        }
         public void SwitchTurn()
         {
             CurrentTurn = CurrentTurn == PieceColor.White ? PieceColor.Black : PieceColor.White;

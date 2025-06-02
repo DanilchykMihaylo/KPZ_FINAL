@@ -1,23 +1,33 @@
-﻿using System.Windows.Media;
+﻿using System.Text.Json.Serialization;
+using System.Windows.Media;
 using System.Windows.Shapes;
 
 namespace checkers
 {
     public class Square
     {
-        public int Row { get; }
-        public int Col { get; }
-        public Rectangle Rectangle { get; }
-        public Piece Piece { get; private set; }
-        public bool IsHighlighted { get; private set; }
+        public int Row { get; set; }
+        public int Col { get; set; }
+        public Piece Piece { get; set; }
+        public bool IsHighlighted { get; set; }
+
+        [JsonIgnore]
+        public Rectangle Rectangle { get; set; }
+
+        public Square() { } // Потрібен для серіалізації
 
         public Square(int row, int col)
         {
             Row = row;
             Col = col;
-            Rectangle = new Rectangle
+            Rectangle = CreateDefaultRectangle();
+        }
+
+        private Rectangle CreateDefaultRectangle()
+        {
+            return new Rectangle
             {
-                Fill = (row + col) % 2 == 0 ? Brushes.BurlyWood : Brushes.SaddleBrown,
+                Fill = (Row + Col) % 2 == 0 ? Brushes.BurlyWood : Brushes.SaddleBrown,
                 Stroke = Brushes.Black,
                 StrokeThickness = 1
             };
@@ -51,6 +61,9 @@ namespace checkers
 
         public void UpdateVisual()
         {
+            if (Rectangle == null)
+                Rectangle = CreateDefaultRectangle();
+
             if (Piece == null)
             {
                 Rectangle.Fill = (Row + Col) % 2 == 0 ? Brushes.BurlyWood : Brushes.SaddleBrown;
@@ -59,10 +72,7 @@ namespace checkers
             }
             else
             {
-                if (Piece.Color == PieceColor.Black)
-                    Rectangle.Fill = Brushes.Black;
-                else
-                    Rectangle.Fill = Brushes.White;
+                Rectangle.Fill = Piece.Color == PieceColor.Black ? Brushes.Black : Brushes.White;
 
                 if (Piece.IsKing)
                 {
