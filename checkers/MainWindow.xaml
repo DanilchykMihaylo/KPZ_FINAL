@@ -7,7 +7,10 @@
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
     <Grid Margin="0,0,146,0">
-        <Grid x:Name="BoardGrid" Margin="0,0,-139,0"/>
+        <Grid x:Name="BoardGrid" Margin="0,0,-139,0">
 
+        </Grid>
+        <Button Content="↶" HorizontalAlignment="Left" Height="21" VerticalAlignment="Top" Width="25" Click="Button_Click" Panel.ZIndex="10" Background="#FFCBA338" />
+        <Button Content="↺ " HorizontalAlignment="Left" Height="24" Margin="2,26,0,0" VerticalAlignment="Top" Width="21" Click="Button_Click_1" Background="#FFCBA338"/>
     </Grid>
 </Window>

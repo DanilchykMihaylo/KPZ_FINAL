@@ -271,7 +271,7 @@ namespace checkers
         }
 
         private List<MoveInfo> GetCaptureMovesForKing(Square from, List<Square> capturedSoFar, HashSet<Square> visited)
-{
+        {
             var moves = new List<MoveInfo>();
             int[] directions = { -1, 1 };
 
@@ -345,18 +345,29 @@ namespace checkers
         {
             var forcedCaptures = GetAllForcedCaptures();
 
+            // Зберігаємо чи шашка була дамкою до ходу
+            bool wasKingBeforeMove = from.Piece.IsKing;
+
+            // Збираємо захоплені шашки
+            List<(Square, Piece)> capturedPieces = new List<(Square, Piece)>();
+
             var moveInfo = forcedCaptures.FirstOrDefault(m => m.From == from && m.To == to);
 
-            if (moveInfo.From != null)  // Перевірка, що є хід з боєм
+            if (moveInfo.From != null)  // Хід з боєм
             {
                 foreach (var capturedSquare in moveInfo.Captured)
                 {
+                    if (capturedSquare.Piece != null)
+                        capturedPieces.Add((capturedSquare, capturedSquare.Piece));
                     capturedSquare.RemovePiece();
                 }
                 to.PlacePiece(from.Piece);
                 from.RemovePiece();
 
                 TryPromoteToKing(to);
+
+                // Записуємо хід у історію
+                game.RecordMove(new MoveRecord(from, to, capturedPieces, wasKingBeforeMove));
 
                 var furtherCaptures = GetCaptureMoves(to);
                 if (furtherCaptures.Count > 0)
@@ -370,10 +381,13 @@ namespace checkers
             }
             else
             {
+                // Звичайний хід без бою
                 to.PlacePiece(from.Piece);
                 from.RemovePiece();
 
                 TryPromoteToKing(to);
+
+                game.RecordMove(new MoveRecord(from, to, capturedPieces, wasKingBeforeMove));
 
                 game.SwitchTurn();
             }

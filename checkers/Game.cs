@@ -7,6 +7,10 @@ namespace checkers
         private readonly Grid boardGrid;
         private readonly Board board;
         private readonly MoveHandler moveHandler;
+        public Board Board => board;
+
+
+        private Stack<MoveRecord> moveHistory = new Stack<MoveRecord>();
 
         public PieceColor CurrentTurn { get; private set; } = PieceColor.White;
 
@@ -16,7 +20,36 @@ namespace checkers
             board = new Board();
             moveHandler = new MoveHandler(board, this);
         }
+        public void RecordMove(MoveRecord move)
+        {
+            moveHistory.Push(move);
+        }
+        public bool CanUndo()
+        {
+            return moveHistory.Count > 0;
+        }
+        public void UndoMove()
+        {
+            if (moveHistory.Count == 0)
+                return;
 
+            var lastMove = moveHistory.Pop();
+
+            lastMove.From.PlacePiece(lastMove.To.Piece);
+            lastMove.To.RemovePiece();
+
+            if (lastMove.WasKingBeforeMove == false && lastMove.From.Piece.IsKing)
+            {
+                lastMove.From.Piece.IsKing = false;
+            }
+
+            foreach (var (square, piece) in lastMove.CapturedPieces)
+            {
+                square.PlacePiece(piece);
+            }
+
+            SwitchTurn();
+        }
         public void InitializeBoard()
         {
             boardGrid.Children.Clear();
