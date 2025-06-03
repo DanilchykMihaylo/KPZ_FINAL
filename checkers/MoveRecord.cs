@@ -11,14 +11,13 @@ namespace checkers
         public Square From { get; }
         public Square To { get; }
         public List<(Square square, Piece piece)> CapturedPieces { get; }
-        public bool WasKingBeforeMove { get; }
-
+        public bool WasDamaBeforeMove { get; }
         public MoveRecord(Square from, Square to, List<(Square, Piece)> captured, bool wasKing)
         {
             From = from;
             To = to;
             CapturedPieces = captured;
-            WasKingBeforeMove = wasKing;
+            WasDamaBeforeMove = wasKing;
         }
     }
 }

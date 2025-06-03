@@ -7,12 +7,16 @@
         Loaded="Window_Loaded"
         Closing="Window_Closing"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="MainWindow" Height="700" Width="706">
     <Grid Margin="0,0,146,0">
-        <Grid x:Name="BoardGrid" Margin="0,0,-139,0">
+        <Grid x:Name="BoardGrid" RenderTransformOrigin="0.44,0.497" Margin="0,0,-145,0">
 
         </Grid>
-        <Button Content="↶" HorizontalAlignment="Left" Height="21" VerticalAlignment="Top" Width="25" Click="Button_Click" Panel.ZIndex="10" Background="#FFCBA338" />
-        <Button Content="↺ " HorizontalAlignment="Left" Height="24" Margin="2,26,0,0" VerticalAlignment="Top" Width="21" Click="Button_Click_1" Background="#FFCBA338"/>
+        <Button x:Name="newGameButton" Content="почати нову гру" HorizontalAlignment="Left" Height="59" Margin="206,218,0,0" VerticalAlignment="Top" Width="292" Background="#FFCBA338" FontSize="16" Click="newGameButton_Click"/>
+        <Button x:Name="undo" Content="↶" HorizontalAlignment="Left" Height="25" VerticalAlignment="Top" Width="25" Click="Button_Click" Panel.ZIndex="10" Background="#FFCBA338" />
+        <Button x:Name="regame" Content="↺ " HorizontalAlignment="Left" Height="25" Margin="0,26,0,0" VerticalAlignment="Top" Width="25" Click="Button_Click_1" Background="#FFCBA338" RenderTransformOrigin="0.433,0.577"/>
+        <Label x:Name="bw" Content="Чорні перемогли!" HorizontalAlignment="Left" Margin="119,94,0,0" VerticalAlignment="Top" Height="99" Width="440" FontFamily="Kristen ITC" FontSize="48" FontWeight="Bold" Foreground="#FFC91D0F"/>
+        <Label x:Name="ww" Content="Білі перемогли!" HorizontalAlignment="Left" Margin="171,94,0,0" VerticalAlignment="Top" Height="98" Width="388" FontFamily="Kristen ITC" FontSize="48" FontWeight="Bold" Foreground="#FF79DD0C"/>
+        <Button x:Name="Bot" Content="🤖​​ " HorizontalAlignment="Left" Height="25" Margin="0,51,0,0" VerticalAlignment="Top" Width="25" Click="Bot_Click" Background="#FFCBA338" RenderTransformOrigin="0.433,0.577"/>
     </Grid>
 </Window>

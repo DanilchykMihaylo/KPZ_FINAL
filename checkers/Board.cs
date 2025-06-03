@@ -1,14 +1,13 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Controls;
-using System.Windows.Shapes;
 
 namespace checkers
 {
     public class Board
     {
         public int Size { get; set; } = 8;
-        public List<Square> Squares { get; set; } = new();
+        public List<Square> Squares { get; set; } = new List<Square>();
 
         public Square GetSquare(int row, int col)
         {
@@ -26,11 +25,15 @@ namespace checkers
 
         public Piece GetInitialPiece(int row, int col)
         {
-            if ((row + col) % 2 == 1)
-            {
-                if (row < 3) return new Piece(PieceColor.Black);
-                if (row > 4) return new Piece(PieceColor.White);
-            }
+            bool isPlayableSquare = (row + col) % 2 == 1;
+            if (!isPlayableSquare) return null;
+
+            if (row < 3)
+                return new Piece(PieceColor.Black);
+
+            if (row > 4)
+                return new Piece(PieceColor.White);
+
             return null;
         }
 
@@ -38,11 +41,12 @@ namespace checkers
         {
             foreach (var square in Squares)
             {
-                square.Rectangle = new Rectangle();
-                square.UpdateVisual();
-                boardGrid.Children.Add(square.Rectangle);
-                Grid.SetRow(square.Rectangle, square.Row);
-                Grid.SetColumn(square.Rectangle, square.Col);
+                square.render();
+                if (!boardGrid.Children.Contains(square.Canvas))
+                    boardGrid.Children.Add(square.Canvas);
+
+                Grid.SetRow(square.Canvas, square.Row);
+                Grid.SetColumn(square.Canvas, square.Col);
             }
         }
     }

@@ -10,7 +10,7 @@ namespace checkers
 {
     public static class SaveLoadService
     {
-        public static void SaveGame(Board board, string currentPlayer)
+        public static void SaveGame(Board board, string currentPlayer, string currentTurn)
         {
             using var db = new GameDbContext();
 
@@ -18,6 +18,7 @@ namespace checkers
             {
                 BoardStateJson = JsonSerializer.Serialize(board),
                 CurrentPlayer = currentPlayer,
+                CurrentTurn = currentTurn,
                 SavedAt = DateTime.Now
             };
 
@@ -25,7 +26,7 @@ namespace checkers
             db.SaveChanges();
         }
 
-        public static (Board board, string currentPlayer)? LoadLastGame()
+        public static (Board board, string currentPlayer, string currentTurn)? LoadLastGame()
         {
             using var db = new GameDbContext();
 
@@ -36,7 +37,7 @@ namespace checkers
             if (lastSave == null) return null;
 
             var board = JsonSerializer.Deserialize<Board>(lastSave.BoardStateJson);
-            return (board, lastSave.CurrentPlayer);
+            return (board, lastSave.CurrentPlayer, lastSave.CurrentTurn);
         }
     }
 }

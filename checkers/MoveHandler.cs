@@ -1,7 +1,8 @@
-﻿using System.Collections.Generic;
-using System.ComponentModel;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Media;
+using System.Windows.Shapes;
 
 namespace checkers
 {
@@ -9,7 +10,6 @@ namespace checkers
     {
         private readonly Board board;
         private readonly Game game;
-
         private Square selectedSquare;
         private List<Square> highlightedSquares = new();
 
@@ -26,13 +26,11 @@ namespace checkers
                 if (clickedSquare.Piece != null && clickedSquare.Piece.Color == game.CurrentTurn)
                 {
                     var forcedCaptures = GetAllForcedCaptures();
-
                     if (forcedCaptures.Count > 0)
                     {
                         if (!forcedCaptures.Any(m => m.From == clickedSquare))
                             return;
                     }
-
                     SelectSquare(clickedSquare);
                 }
             }
@@ -46,7 +44,7 @@ namespace checkers
 
                 if (highlightedSquares.Contains(clickedSquare))
                 {
-                    ExecuteMove(selectedSquare, clickedSquare);
+                    ZdiisnytyKhid(selectedSquare, clickedSquare);
                     DeselectAll();
                 }
                 else
@@ -70,7 +68,7 @@ namespace checkers
             HighlightSquare(square);
 
             var moves = GetValidMoves(square);
-            HighlightMoves(moves);
+            PidsvitytyHody(moves);
         }
 
         private void DeselectAll()
@@ -79,7 +77,7 @@ namespace checkers
                 UnhighlightSquare(selectedSquare);
 
             foreach (var sq in highlightedSquares)
-                sq.Unhighlight();
+                sq.ZnyatyPidsvitku();
 
             highlightedSquares.Clear();
             selectedSquare = null;
@@ -87,32 +85,41 @@ namespace checkers
 
         private void HighlightSquare(Square square)
         {
-            square.Rectangle.Stroke = Brushes.Red;
-            square.Rectangle.StrokeThickness = 3;
+            if (square.Piece != null && square.Canvas != null)
+            {
+                var ellipse = square.Canvas.Children.OfType<Ellipse>().FirstOrDefault();
+                if (ellipse != null)
+                {
+                    ellipse.Stroke = Brushes.Red;
+                    ellipse.StrokeThickness = 3;
+                }
+            }
+            else if (square.Canvas != null)
+            {
+                square.Canvas.Background = Brushes.LightYellow;
+            }
         }
 
         private void UnhighlightSquare(Square square)
         {
-            square.UpdateVisual();
+            square.render();
         }
 
-        private void HighlightMoves(List<Square> squares)
+        private void PidsvitytyHody(List<Square> squares)
         {
             foreach (var sq in squares)
             {
-                sq.Highlight();
+                sq.Pidsvitka();
                 highlightedSquares.Add(sq);
             }
         }
 
-        private List<Square> GetValidMoves(Square from)
+        public List<Square> GetValidMoves(Square from)
         {
             var forcedCaptures = GetAllForcedCaptures();
-
             if (forcedCaptures.Count > 0)
             {
                 var maxCapture = forcedCaptures.Max(m => m.Captured.Count);
-
                 var bestMoves = forcedCaptures
                     .Where(m => m.From == from && m.Captured.Count == maxCapture)
                     .ToList();
@@ -127,11 +134,10 @@ namespace checkers
         private List<Square> GetNormalMoves(Square from)
         {
             var moves = new List<Square>();
-
             if (from.Piece == null)
                 return moves;
 
-            if (from.Piece.IsKing)
+            if (from.Piece.IsDama)
             {
                 int[] directions = { -1, 1 };
 
@@ -154,9 +160,7 @@ namespace checkers
             else
             {
                 int forwardDir = from.Piece.Color == PieceColor.White ? -1 : 1;
-
                 int[] colDirs = { -1, 1 };
-
                 foreach (var colDir in colDirs)
                 {
                     var target = board.GetSquare(from.Row + forwardDir, from.Col + colDir);
@@ -164,7 +168,6 @@ namespace checkers
                         moves.Add(target);
                 }
             }
-
             return moves;
         }
 
@@ -204,18 +207,12 @@ namespace checkers
         private List<MoveInfo> GetCaptureMoves(Square from)
         {
             var moves = new List<MoveInfo>();
+            if (from.Piece == null) return moves;
 
-            if (from.Piece == null)
-                return moves;
-
-            if (from.Piece.IsKing)
-            {
-                moves.AddRange(GetCaptureMovesForKing(from, new List<Square>(), new HashSet<Square>()));
-            }
+            if (from.Piece.IsDama)
+                moves.AddRange(GetCaptureMovesForDama(from, new List<Square>(), new HashSet<Square>()));
             else
-            {
                 moves.AddRange(GetCaptureMovesForRegular(from, new List<Square>(), new HashSet<Square>()));
-            }
 
             return moves;
         }
@@ -223,9 +220,6 @@ namespace checkers
         private List<MoveInfo> GetCaptureMovesForRegular(Square from, List<Square> capturedSoFar, HashSet<Square> visited)
         {
             var moves = new List<MoveInfo>();
-
-            if (from.Piece == null)
-                return moves;
             int[] directionsRow = { -1, 1 };
             int[] directionsCol = { -1, 1 };
 
@@ -237,7 +231,6 @@ namespace checkers
                     int c1 = from.Col + dc;
                     int r2 = from.Row + 2 * dr;
                     int c2 = from.Col + 2 * dc;
-
                     var midSquare = board.GetSquare(r1, c1);
                     var landingSquare = board.GetSquare(r2, c2);
 
@@ -248,21 +241,12 @@ namespace checkers
                     {
                         var newCaptured = new List<Square>(capturedSoFar) { midSquare };
                         var newVisited = new HashSet<Square>(visited) { landingSquare };
+                        var further = GetCaptureMovesForRegular(landingSquare, newCaptured, newVisited);
 
-                        var furtherCaptures = GetCaptureMovesForRegular(landingSquare, newCaptured, newVisited);
-                        if (furtherCaptures.Count > 0)
-                        {
-                            moves.AddRange(furtherCaptures);
-                        }
+                        if (further.Count > 0)
+                            moves.AddRange(further);
                         else
-                        {
-                            moves.Add(new MoveInfo
-                            {
-                                From = from,
-                                To = landingSquare,
-                                Captured = newCaptured
-                            });
-                        }
+                            moves.Add(new MoveInfo { From = from, To = landingSquare, Captured = newCaptured });
                     }
                 }
             }
@@ -270,104 +254,81 @@ namespace checkers
             return moves;
         }
 
-        private List<MoveInfo> GetCaptureMovesForKing(Square from, List<Square> capturedSoFar, HashSet<Square> visited)
+        private List<MoveInfo> GetCaptureMovesForDama(Square from, List<Square> capturedSoFar, HashSet<Square> visited)
         {
             var moves = new List<MoveInfo>();
             int[] directions = { -1, 1 };
 
-            // Перевірка, що у from є фігура
-            if (from?.Piece == null)
-                return moves;
-
-            foreach (var dr in directions)
+            foreach (int dr in directions)
             {
-                foreach (var dc in directions)
+                foreach (int dc in directions)
                 {
-                    int r = from.Row + dr;
-                    int c = from.Col + dc;
-                    bool opponentFound = false;
-                    Square opponentSquare = null;
-
-                    while (true)
-                    {
-                        var sq = board.GetSquare(r, c);
-                        if (sq == null)
-                            break;
-
-                        if (sq.Piece == null)
-                        {
-                            if (opponentFound)
-                            {
-                                if (!visited.Contains(sq))
-                                {
-                                    var newCaptured = new List<Square>(capturedSoFar) { opponentSquare };
-                                    var newVisited = new HashSet<Square>(visited) { sq };
-
-                                    var furtherCaptures = GetCaptureMovesForKing(sq, newCaptured, newVisited);
-                                    if (furtherCaptures.Count > 0)
-                                    {
-                                        moves.AddRange(furtherCaptures);
-                                    }
-                                    else
-                                    {
-                                        moves.Add(new MoveInfo
-                                        {
-                                            From = from,
-                                            To = sq,
-                                            Captured = newCaptured
-                                        });
-                                    }
-                                }
-                            }
-                        }
-                        else
-                        {
-                            // Якщо фігура того самого кольору - переривання, ніяких перевірок на null — бо sq.Piece != null
-                            if (sq.Piece.Color == from.Piece.Color)
-                                break;
-
-                            if (opponentFound)
-                                break;
-
-                            opponentFound = true;
-                            opponentSquare = sq;
-                        }
-                        r += dr;
-                        c += dc;
-                    }
+                    moves.AddRange(FindDamaCapturesInDirection(from, dr, dc, capturedSoFar, visited));
                 }
             }
 
             return moves;
         }
 
-        private void ExecuteMove(Square from, Square to)
+        private List<MoveInfo> FindDamaCapturesInDirection(Square from, int dr, int dc, List<Square> capturedSoFar, HashSet<Square> visited)
+        {
+            var moves = new List<MoveInfo>();
+            int r = from.Row + dr;
+            int c = from.Col + dc;
+
+            Square supernik = null;
+
+            while (board.GetSquare(r, c) is Square sq)
+            {
+                if (sq.Piece == null)
+                {
+                    if (supernik != null && !visited.Contains(sq))
+                    {
+                        var newCaptured = new List<Square>(capturedSoFar) { supernik };
+                        var newVisited = new HashSet<Square>(visited) { sq };
+                        var further = GetCaptureMovesForDama(sq, newCaptured, newVisited);
+
+                        if (further.Any())
+                            moves.AddRange(further);
+                        else
+                            moves.Add(new MoveInfo { From = from, To = sq, Captured = newCaptured });
+                    }
+                }
+                else
+                {
+                    if (sq.Piece.Color == from.Piece.Color || supernik != null)
+                        break;
+
+                    supernik = sq;
+                }
+
+                r += dr;
+                c += dc;
+            }
+
+            return moves;
+        }
+
+        private void ZdiisnytyKhid(Square from, Square to)
         {
             var forcedCaptures = GetAllForcedCaptures();
-
-            // Зберігаємо чи шашка була дамкою до ходу
-            bool wasKingBeforeMove = from.Piece.IsKing;
-
-            // Збираємо захоплені шашки
-            List<(Square, Piece)> capturedPieces = new List<(Square, Piece)>();
-
+            bool wasDamaBeforeMove = from.Piece.IsDama;
+            List<(Square, Piece)> capturedPieces = new();
             var moveInfo = forcedCaptures.FirstOrDefault(m => m.From == from && m.To == to);
 
-            if (moveInfo.From != null)  // Хід з боєм
+            if (moveInfo.From != null)
             {
-                foreach (var capturedSquare in moveInfo.Captured)
+                foreach (var captured in moveInfo.Captured)
                 {
-                    if (capturedSquare.Piece != null)
-                        capturedPieces.Add((capturedSquare, capturedSquare.Piece));
-                    capturedSquare.RemovePiece();
+                    if (captured.Piece != null)
+                        capturedPieces.Add((captured, captured.Piece));
+                    captured.RemovePiece();
                 }
+
                 to.PlacePiece(from.Piece);
                 from.RemovePiece();
-
-                TryPromoteToKing(to);
-
-                // Записуємо хід у історію
-                game.RecordMove(new MoveRecord(from, to, capturedPieces, wasKingBeforeMove));
+                TryPromoteToDama(to);
+                game.RecordMove(new MoveRecord(from, to, capturedPieces, wasDamaBeforeMove));
 
                 var furtherCaptures = GetCaptureMoves(to);
                 if (furtherCaptures.Count > 0)
@@ -377,33 +338,53 @@ namespace checkers
                 else
                 {
                     game.SwitchTurn();
+                    game.CheckForWin();
                 }
             }
             else
             {
-                // Звичайний хід без бою
                 to.PlacePiece(from.Piece);
                 from.RemovePiece();
-
-                TryPromoteToKing(to);
-
-                game.RecordMove(new MoveRecord(from, to, capturedPieces, wasKingBeforeMove));
-
+                TryPromoteToDama(to);
+                game.RecordMove(new MoveRecord(from, to, capturedPieces, wasDamaBeforeMove));
                 game.SwitchTurn();
+                game.CheckForWin();
             }
         }
 
-        private void TryPromoteToKing(Square square)
+        private void TryPromoteToDama(Square square)
         {
-            if (square.Piece == null || square.Piece.IsKing)
-                return;
+            if (square.Piece == null || square.Piece.IsDama) return;
 
             if (square.Piece.Color == PieceColor.White && square.Row == 0)
-                square.Piece.IsKing = true;
+                square.Piece.IsDama = true;
             else if (square.Piece.Color == PieceColor.Black && square.Row == game.Board.Size - 1)
-                square.Piece.IsKing = true;
+                square.Piece.IsDama = true;
 
-            square.UpdateVisual();
+            square.render();
+        }
+
+        public List<Square> GetCapturedSquaresForMove(Square from, Square to)
+        {
+            var captured = new List<Square>();
+            if (from.Piece == null) return captured;
+
+            int dr = Math.Sign(to.Row - from.Row);
+            int dc = Math.Sign(to.Col - from.Col);
+            int r = from.Row + dr;
+            int c = from.Col + dc;
+
+            while (r != to.Row && c != to.Col)
+            {
+                var mid = board.GetSquare(r, c);
+                if (mid.Piece != null && mid.Piece.Color != from.Piece.Color)
+                    captured.Add(mid);
+
+                r += dr;
+                c += dc;
+            }
+
+            return captured;
         }
     }
 }

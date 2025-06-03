@@ -1,4 +1,5 @@
 ﻿using System.Text.Json.Serialization;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
@@ -9,81 +10,97 @@ namespace checkers
         public int Row { get; set; }
         public int Col { get; set; }
         public Piece Piece { get; set; }
-        public bool IsHighlighted { get; set; }
+        public bool Pidsvichena { get; set; }  
 
         [JsonIgnore]
-        public Rectangle Rectangle { get; set; }
+        public Canvas Canvas { get; set; }
 
-        public Square() { } // Потрібен для серіалізації
+        private Rectangle backgroundRect;
+        private Ellipse pieceEllipse;
+
+        public Square() { }
 
         public Square(int row, int col)
         {
             Row = row;
             Col = col;
-            Rectangle = CreateDefaultRectangle();
+            Canvas = CreateCanvas();
+            render();
         }
 
-        private Rectangle CreateDefaultRectangle()
+        private Canvas CreateCanvas()
         {
-            return new Rectangle
+            var canvas = new Canvas
             {
+                Width = 80,
+                Height = 80
+            };
+
+            backgroundRect = new Rectangle
+            {
+                Width = 80,
+                Height = 80,
                 Fill = (Row + Col) % 2 == 0 ? Brushes.BurlyWood : Brushes.SaddleBrown,
                 Stroke = Brushes.Black,
                 StrokeThickness = 1
             };
+
+            canvas.Children.Add(backgroundRect);
+            return canvas;
         }
 
         public void PlacePiece(Piece piece)
         {
             Piece = piece;
-            UpdateVisual();
+            render();
         }
 
         public void RemovePiece()
         {
             Piece = null;
-            UpdateVisual();
+            render();
         }
 
-        public void Highlight()
+        public void Pidsvitka()
         {
-            Rectangle.Stroke = Brushes.Yellow;
-            Rectangle.StrokeThickness = 3;
-            IsHighlighted = true;
+            backgroundRect.Stroke = Brushes.Yellow;
+            backgroundRect.StrokeThickness = 3;
+            Pidsvichena = true;
         }
 
-        public void Unhighlight()
+        public void ZnyatyPidsvitku()
         {
-            Rectangle.Stroke = Brushes.Black;
-            Rectangle.StrokeThickness = 1;
-            IsHighlighted = false;
+            backgroundRect.Stroke = Brushes.Black;
+            backgroundRect.StrokeThickness = 1;
+            Pidsvichena = false;
         }
 
-        public void UpdateVisual()
+        public void render()
         {
-            if (Rectangle == null)
-                Rectangle = CreateDefaultRectangle();
+            if (Canvas == null)
+                Canvas = CreateCanvas();
 
-            if (Piece == null)
+            backgroundRect.Fill = (Row + Col) % 2 == 0 ? Brushes.BurlyWood : Brushes.SaddleBrown;
+
+            if (pieceEllipse != null)
+                Canvas.Children.Remove(pieceEllipse);
+
+            if (Piece != null)
             {
-                Rectangle.Fill = (Row + Col) % 2 == 0 ? Brushes.BurlyWood : Brushes.SaddleBrown;
-                Rectangle.Stroke = Brushes.Black;
-                Rectangle.StrokeThickness = 1;
-            }
-            else
-            {
-                Rectangle.Fill = Piece.Color == PieceColor.Black ? Brushes.Black : Brushes.White;
+                Brush fillColor = Piece.Color == PieceColor.Black ? Brushes.Black : Piece.IsDama ? Brushes.Silver : Brushes.White;
 
-                if (Piece.IsKing)
+                pieceEllipse = new Ellipse
                 {
-                    Rectangle.Stroke = Brushes.Gold;
-                    Rectangle.StrokeThickness = 3;
-                }
-                else if (!IsHighlighted)
-                {
-                    Rectangle.Stroke = Brushes.Black;
-                    Rectangle.StrokeThickness = 1;
-                }
+                    Width = 50,
+                    Height = 50,
+                    Fill = fillColor,
+                    Stroke = Piece.IsDama ? Brushes.Gold : Brushes.Black,
+                    StrokeThickness = Piece.IsDama ? 4 : 2
+                };
+
+                Canvas.SetLeft(pieceEllipse, 15);
+                Canvas.SetTop(pieceEllipse, 15);
+                Canvas.Children.Add(pieceEllipse);
             }
         }
     }

@@ -9,7 +9,8 @@ namespace checkers
     public class SavedGame
     {
         public int Id { get; set; }
-        public string BoardStateJson { get; set; } 
+        public string BoardStateJson { get; set; }
+        public string CurrentTurn { get; set; }
         public string CurrentPlayer { get; set; }  
         public DateTime SavedAt { get; set; }
     }
