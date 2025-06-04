@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
@@ -10,13 +11,15 @@ namespace checkers
     {
         private readonly Board board;
         private readonly Game game;
+        private readonly Action<PieceColor> updateCaptureCounter;
         private Square selectedSquare;
         private List<Square> highlightedSquares = new();
 
-        public MoveHandler(Board board, Game game)
+        public MoveHandler(Board board, Game game, Action<PieceColor> updateCaptureCounter)
         {
             this.board = board;
             this.game = game;
+            this.updateCaptureCounter = updateCaptureCounter;
         }
 
         public void HandleClick(Square clickedSquare)
@@ -234,10 +237,12 @@ namespace checkers
                     var midSquare = board.GetSquare(r1, c1);
                     var landingSquare = board.GetSquare(r2, c2);
 
-                    if (landingSquare != null && landingSquare.Piece == null &&
-                        midSquare != null && midSquare.Piece != null &&
-                        midSquare.Piece.Color != from.Piece.Color &&
-                        !capturedSoFar.Contains(midSquare) && !visited.Contains(landingSquare))
+                    if (from.Piece != null &&
+     midSquare != null && midSquare.Piece != null &&
+     landingSquare != null && landingSquare.Piece == null &&
+     midSquare.Piece.Color != from.Piece.Color &&
+     !capturedSoFar.Contains(midSquare) &&
+     !visited.Contains(landingSquare))
                     {
                         var newCaptured = new List<Square>(capturedSoFar) { midSquare };
                         var newVisited = new HashSet<Square>(visited) { landingSquare };
@@ -257,8 +262,9 @@ namespace checkers
         private List<MoveInfo> GetCaptureMovesForDama(Square from, List<Square> capturedSoFar, HashSet<Square> visited)
         {
             var moves = new List<MoveInfo>();
-            int[] directions = { -1, 1 };
+            if (from == null || from.Piece == null) return moves;  
 
+            int[] directions = { -1, 1 };
             foreach (int dr in directions)
             {
                 foreach (int dc in directions)
@@ -266,7 +272,6 @@ namespace checkers
                     moves.AddRange(FindDamaCapturesInDirection(from, dr, dc, capturedSoFar, visited));
                 }
             }
-
             return moves;
         }
 
@@ -276,32 +281,49 @@ namespace checkers
             int r = from.Row + dr;
             int c = from.Col + dc;
 
-            Square supernik = null;
+            Square enemyPiece = null; 
 
-            while (board.GetSquare(r, c) is Square sq)
+            while (true)
             {
+                var sq = board.GetSquare(r, c);
+                if (sq == null) break;
+
                 if (sq.Piece == null)
                 {
-                    if (supernik != null && !visited.Contains(sq))
+                    if (enemyPiece != null)
                     {
-                        var newCaptured = new List<Square>(capturedSoFar) { supernik };
-                        var newVisited = new HashSet<Square>(visited) { sq };
-                        var further = GetCaptureMovesForDama(sq, newCaptured, newVisited);
+                        if (!visited.Contains(sq))
+                        {
+                            var newCaptured = new List<Square>(capturedSoFar) { enemyPiece };
+                            var newVisited = new HashSet<Square>(visited) { sq };
 
-                        if (further.Any())
-                            moves.AddRange(further);
-                        else
-                            moves.Add(new MoveInfo { From = from, To = sq, Captured = newCaptured });
+                            var furtherMoves = GetCaptureMovesForDama(sq, newCaptured, newVisited);
+                            if (furtherMoves.Count > 0)
+                                moves.AddRange(furtherMoves);
+                            else
+                                moves.Add(new MoveInfo { From = from, To = sq, Captured = newCaptured });
+                        }
                     }
                 }
                 else
                 {
-                    if (sq.Piece.Color == from.Piece.Color || supernik != null)
+                  
+                    if (sq.Piece.Color == from.Piece.Color)
+                    {
                         break;
-
-                    supernik = sq;
+                    }
+                    else
+                    {
+                        if (enemyPiece == null)
+                        {
+                            enemyPiece = sq; 
+                        }
+                        else
+                        {
+                            break;
+                        }
+                    }
                 }
-
                 r += dr;
                 c += dc;
             }
@@ -321,7 +343,10 @@ namespace checkers
                 foreach (var captured in moveInfo.Captured)
                 {
                     if (captured.Piece != null)
+                    {
                         capturedPieces.Add((captured, captured.Piece));
+                        updateCaptureCounter?.Invoke(captured.Piece.Color); 
+                    }
                     captured.RemovePiece();
                 }
 

@@ -1,16 +1,12 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Text.Json;
-using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
 
 namespace checkers
 {
     public static class SaveLoadService
     {
-        public static void SaveGame(Board board, string currentPlayer, string currentTurn)
+        public static void SaveGame(Board board, string currentPlayer, string currentTurn, int w_c, int b_c)
         {
             using var db = new GameDbContext();
 
@@ -19,14 +15,16 @@ namespace checkers
                 BoardStateJson = JsonSerializer.Serialize(board),
                 CurrentPlayer = currentPlayer,
                 CurrentTurn = currentTurn,
-                SavedAt = DateTime.Now
+                SavedAt = DateTime.Now,
+                w_c = w_c,
+                b_c = b_c
             };
 
             db.SavedGames.Add(save);
             db.SaveChanges();
         }
 
-        public static (Board board, string currentPlayer, string currentTurn)? LoadLastGame()
+        public static (Board board, string currentPlayer, string currentTurn, int w_c, int b_c)? LoadLastGame()
         {
             using var db = new GameDbContext();
 
@@ -37,7 +35,7 @@ namespace checkers
             if (lastSave == null) return null;
 
             var board = JsonSerializer.Deserialize<Board>(lastSave.BoardStateJson);
-            return (board, lastSave.CurrentPlayer, lastSave.CurrentTurn);
+            return (board, lastSave.CurrentPlayer, lastSave.CurrentTurn, lastSave.w_c, lastSave.b_c);
         }
     }
 }

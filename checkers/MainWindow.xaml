@@ -10,13 +10,18 @@
         Title="MainWindow" Height="700" Width="706">
     <Grid Margin="0,0,146,0">
         <Grid x:Name="BoardGrid" RenderTransformOrigin="0.44,0.497" Margin="0,0,-145,0">
-
+         
         </Grid>
+        <Ellipse HorizontalAlignment="Left" Height="14" Margin="33,10,0,0" Stroke="Black" VerticalAlignment="Top" Width="14" Fill="Black" RenderTransformOrigin="0.652,0.803"/>
+        <Ellipse HorizontalAlignment="Left" Height="14" Margin="33,50,0,0" Stroke="Black" VerticalAlignment="Top" Width="14" Fill="White"/>
+        <Label x:Name="w_c" Content="0" HorizontalAlignment="Left" Margin="31,24,0,0" Height="26"  VerticalAlignment="Top" Width="25"/>
+        <Label x:Name="b_c" Content="0" HorizontalAlignment="Left" Margin="31,59,0,0" Height="25"  VerticalAlignment="Top" Width="24" RenderTransformOrigin="0.55,0.81"/>
+
         <Button x:Name="newGameButton" Content="почати нову гру" HorizontalAlignment="Left" Height="59" Margin="206,218,0,0" VerticalAlignment="Top" Width="292" Background="#FFCBA338" FontSize="16" Click="newGameButton_Click"/>
         <Button x:Name="undo" Content="↶" HorizontalAlignment="Left" Height="25" VerticalAlignment="Top" Width="25" Click="Button_Click" Panel.ZIndex="10" Background="#FFCBA338" />
-        <Button x:Name="regame" Content="↺ " HorizontalAlignment="Left" Height="25" Margin="0,26,0,0" VerticalAlignment="Top" Width="25" Click="Button_Click_1" Background="#FFCBA338" RenderTransformOrigin="0.433,0.577"/>
+        <Button x:Name="regame" Content="↺ " HorizontalAlignment="Left" Height="25" Margin="0,29,0,0" VerticalAlignment="Top" Width="25" Click="Button_Click_1" Background="#FFCBA338" RenderTransformOrigin="0.433,0.577"/>
         <Label x:Name="bw" Content="Чорні перемогли!" HorizontalAlignment="Left" Margin="119,94,0,0" VerticalAlignment="Top" Height="99" Width="440" FontFamily="Kristen ITC" FontSize="48" FontWeight="Bold" Foreground="#FFC91D0F"/>
         <Label x:Name="ww" Content="Білі перемогли!" HorizontalAlignment="Left" Margin="171,94,0,0" VerticalAlignment="Top" Height="98" Width="388" FontFamily="Kristen ITC" FontSize="48" FontWeight="Bold" Foreground="#FF79DD0C"/>
-        <Button x:Name="Bot" Content="🤖​​ " HorizontalAlignment="Left" Height="25" Margin="0,51,0,0" VerticalAlignment="Top" Width="25" Click="Bot_Click" Background="#FFCBA338" RenderTransformOrigin="0.433,0.577"/>
+        <Button x:Name="Bot" Content="🤖​​ " HorizontalAlignment="Left" Height="25" Margin="0,59,0,0" VerticalAlignment="Top" Width="25" Click="Bot_Click" Background="#FFCBA338" RenderTransformOrigin="0.433,0.577"/>
     </Grid>
 </Window>

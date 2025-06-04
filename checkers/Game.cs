@@ -1,6 +1,7 @@
 ﻿using System.Windows.Controls;
 using System.Windows;
-
+using System.Collections.Generic;
+using System.Linq;
 
 namespace checkers
 {
@@ -10,45 +11,81 @@ namespace checkers
         private readonly Board board;
         private readonly MoveHandler moveHandler;
         public MoveHandler MoveHandler => moveHandler;
+
         private readonly Button newGameButton;
         private readonly Button undo;
         private readonly Label bw;
         private readonly Label ww;
         private readonly Button regame;
 
+        private readonly Label w_cLabel;
+        private readonly Label b_cLabel;
+
+        private int w_cValue = 0;
+        private int b_cValue = 0;
+
         public string CurrentPlayer { get; set; }
         public Board Board => board;
-
-        private Stack<MoveRecord> moveHistory = new Stack<MoveRecord>();
         public PieceColor CurrentTurn { get; private set; } = PieceColor.White;
 
-        public Game(Grid grid, Button newGameButton, Button undo, Button regame, Label ww, Label bw)
+        public int w_c
+        {
+            get => w_cValue;
+            set
+            {
+                w_cValue = value;
+                w_cLabel.Content = w_cValue.ToString();
+            }
+        }
+
+        public int b_c
+        {
+            get => b_cValue;
+            set
+            {
+                b_cValue = value;
+                b_cLabel.Content = b_cValue.ToString();
+            }
+        }
+
+        private Stack<MoveRecord> moveHistory = new Stack<MoveRecord>();
+
+        public Game(Grid grid, Button newGameButton, Button undo, Button regame,
+                    Label ww, Label bw, Label w_cLabel, Label b_cLabel)
         {
             boardGrid = grid;
             board = new Board();
             CurrentPlayer = "White";
-            moveHandler = new MoveHandler(board, this);
+            moveHandler = new MoveHandler(board, this, UpdateCaptureCounter);
+
             this.newGameButton = newGameButton;
             this.undo = undo;
             this.regame = regame;
             this.ww = ww;
             this.bw = bw;
+
+            this.w_cLabel = w_cLabel;
+            this.b_cLabel = b_cLabel;
+
+            w_c = 0;
+            b_c = 0;
         }
 
-        public void RecordMove(MoveRecord move)
+        public void UpdateCaptureCounter(PieceColor color)
         {
-            moveHistory.Push(move);
+            if (color == PieceColor.White)
+                w_c++;
+            else
+                b_c++;
         }
 
-        public bool CanUndo()
-        {
-            return moveHistory.Count > 0;
-        }
+        public void RecordMove(MoveRecord move) => moveHistory.Push(move);
+
+        public bool CanUndo() => moveHistory.Count > 0;
 
         public void UndoMove()
         {
-            if (moveHistory.Count == 0)
-                return;
+            if (moveHistory.Count == 0) return;
 
             var lastMove = moveHistory.Pop();
 
@@ -88,9 +125,7 @@ namespace checkers
 
                     var piece = board.GetInitialPiece(row, col);
                     if (piece != null)
-                    {
                         square.PlacePiece(piece);
-                    }
 
                     square.Canvas.MouseLeftButtonDown += (s, e) =>
                     {
@@ -109,15 +144,20 @@ namespace checkers
                     var sqThis = Board.GetSquare(r, c);
                     var sqNew = newBoard.GetSquare(r, c);
 
+                    if (sqThis == null)
+                        throw new Exception($"sqThis is null at {r},{c}");
+                    if (sqNew == null)
+                        throw new Exception($"sqNew is null at {r},{c}");
+
                     if (sqNew.Piece != null)
                         sqThis.PlacePiece(sqNew.Piece);
                     else
                         sqThis.RemovePiece();
 
                     if (sqNew.Pidsvichena)
-                        sqThis.Pidsvitka(); 
+                        sqThis.Pidsvitka();
                     else
-                        sqThis.ZnyatyPidsvitku(); 
+                        sqThis.ZnyatyPidsvitku();
                 }
             }
         }
@@ -150,6 +190,12 @@ namespace checkers
             }
         }
 
+        public void ResetCaptureCounters()
+        {
+            w_c = 0;
+            b_c = 0;
+        }
+
         public void CheckForWin()
         {
             bool whiteHasPieces = board.Squares.Any(s => s.Piece != null && s.Piece.Color == PieceColor.White);
@@ -168,11 +214,6 @@ namespace checkers
                 ww.Visibility = Visibility.Visible;
                 EndGame();
             }
-            else if (!whiteHasMoves && !blackHasMoves)
-            {
-                MessageBox.Show("Нічия!");
-                EndGame();
-            }
         }
 
         private void EndGame()
@@ -183,14 +224,15 @@ namespace checkers
             undo.IsEnabled = false;
             regame.IsEnabled = false;
         }
+
         public event Action<PieceColor> TurnChanged;
+
         public void SwitchTurn()
         {
             CurrentTurn = CurrentTurn == PieceColor.White ? PieceColor.Black : PieceColor.White;
             CurrentPlayer = CurrentTurn == PieceColor.White ? "White" : "Black";
             CheckForWin();
-            TurnChanged?.Invoke(CurrentTurn); 
-
+            TurnChanged?.Invoke(CurrentTurn);
         }
     }
 }
