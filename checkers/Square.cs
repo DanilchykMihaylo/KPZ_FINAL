@@ -15,6 +15,14 @@ namespace checkers
         [JsonIgnore]
         public Canvas Canvas { get; set; }
 
+        public Piece Piece1
+        {
+            get => default;
+            set
+            {
+            }
+        }
+
         private Rectangle backgroundRect;
         private Ellipse pieceEllipse;
 

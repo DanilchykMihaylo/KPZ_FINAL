@@ -9,6 +9,14 @@ namespace checkers
         public int Size { get; set; } = 8;
         public List<Square> Squares { get; set; } = new List<Square>();
 
+        public Square Square
+        {
+            get => default;
+            set
+            {
+            }
+        }
+
         public Square GetSquare(int row, int col)
         {
             return Squares.FirstOrDefault(s => s.Row == row && s.Col == col);

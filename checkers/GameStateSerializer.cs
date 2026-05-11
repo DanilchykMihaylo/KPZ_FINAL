@@ -11,11 +11,11 @@ namespace checkers
 
     public static class GameStateSerializer
     {
+
         public static string SerializeBoard(Board board)
         {
             return JsonSerializer.Serialize(board);
         }
-
         public static Board DeserializeBoard(string json)
         {
             return JsonSerializer.Deserialize<Board>(json);
